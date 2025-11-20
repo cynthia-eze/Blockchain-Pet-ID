@@ -1,0 +1,308 @@
+# Digital Pet Registry NFT Smart Contract
+
+A comprehensive blockchain-based pet registration system built on the Stacks blockchain that tokenizes pet ownership as Non-Fungible Tokens (NFTs), enabling secure ownership tracking, medical record management, and verified pet identity.
+
+##  Overview
+The Digital Pet Registry NFT smart contract provides a decentralized solution for pet registration, combining the security of blockchain technology with the uniqueness of NFTs. Each registered pet receives a unique token ID linked to comprehensive identity records, veterinary health information, and ownership history.
+
+##  Features
+### Core Functionality
+- **NFT-Based Pet Ownership**: Each pet is represented as a unique, non-fungible token
+- **Microchip Integration**: Links physical microchip IDs to blockchain tokens
+- **Comprehensive Pet Profiles**: Store detailed pet information including name, breed, age, color, and description
+- **Medical Records Management**: Track veterinary visits, vaccinations, and health status
+- **Ownership History**: Complete audit trail of all ownership transfers
+- **Metadata Support**: IPFS/URI-based metadata for pet profile images
+
+### Security Features
+- **Owner-Only Access**: Pet information can only be modified by verified owners
+- **Administrator Controls**: Contract initialization and registry-level settings
+- **Input Validation**: Comprehensive validation for all data inputs
+- **Immutable Records**: Certain data (birth date, microchip ID) cannot be modified after registration
+
+##  Contract Structure
+### Error Constants
+```clarity
+ERR-UNAUTHORIZED-ACCESS (u100)
+ERR-INVALID-TOKEN-OWNER (u101)
+ERR-PET-TOKEN-NOT-FOUND (u102)
+ERR-PET-ALREADY-REGISTERED (u103)
+ERR-INVALID-PET-INFORMATION (u104)
+ERR-OWNERSHIP-TRANSFER-FAILED (u105)
+ERR-PET-REGISTRATION-FAILED (u106)
+ERR-MEDICAL-RECORD-UPDATE-FAILED (u107)
+ERR-INVALID-MICROCHIP-FORMAT (u108)
+ERR-CONTRACT-ALREADY-INITIALIZED (u109)
+ERR-INVALID-PRINCIPAL (u110)
+ERR-INVALID-AGE (u111)
+ERR-INVALID-TIMESTAMP (u112)
+ERR-INVALID-URI-FORMAT (u113)
+ERR-INVALID-STRING-LENGTH (u114)
+```
+
+### Data Structures
+#### Pet Identity Records
+Stores core pet information:
+- Pet name (up to 50 characters)
+- Breed type (up to 50 characters)
+- Current age (max 50 years)
+- Coat color (up to 30 characters)
+- Description (up to 200 characters)
+- Profile image URI (up to 256 characters)
+- Birth timestamp
+- Microchip identifier (up to 20 characters)
+- Vaccination status (boolean)
+- Sterilization status (boolean)
+- Registration timestamp
+
+#### Veterinary Health Records
+Tracks medical information:
+- Last examination date
+- Attending veterinarian
+- Medical history notes
+- Emergency contact information
+- Health status
+- Special medical needs
+
+#### Ownership History
+Maintains transfer history:
+- Previous owner
+- Current owner
+- Transfer timestamp
+- Transfer reason
+
+##  Getting Started
+### Prerequisites
+- Stacks blockchain wallet
+- Clarity CLI (for local development)
+- Understanding of Clarity smart contract language
+
+### Deployment
+
+1. **Initialize the Contract**
+```clarity
+(contract-call? .digital-pet-registry initialize-pet-registry-contract "ipfs://registry-metadata-uri")
+```
+
+2. **Register a Pet**
+```clarity
+(contract-call? .digital-pet-registry register-new-pet
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7  ;; owner
+  "Max"                                          ;; name
+  "Golden Retriever"                             ;; breed
+  u3                                             ;; age
+  "Golden"                                       ;; color
+  "Friendly family dog"                          ;; description
+  "ipfs://Qm..."                                 ;; image URI
+  u1000000                                       ;; birth timestamp
+  "USA123456789"                                 ;; microchip ID
+  true                                           ;; vaccinated
+  true                                           ;; sterilized
+)
+```
+
+##  Function Reference
+### Read-Only Functions
+
+#### `get-current-token-identifier`
+Returns the current highest token ID in the registry.
+```clarity
+(get-current-token-identifier)
+```
+
+#### `get-total-registered-pets`
+Returns the total number of registered pets.
+```clarity
+(get-total-registered-pets)
+```
+
+#### `get-pet-identity-record (pet-token-id uint)`
+Retrieves complete pet identity information.
+```clarity
+(get-pet-identity-record u1)
+```
+
+#### `get-veterinary-health-record (pet-token-id uint)`
+Gets veterinary health records for a specific pet.
+```clarity
+(get-veterinary-health-record u1)
+```
+
+#### `get-ownership-history (pet-token-id uint)`
+Returns ownership history for a pet.
+```clarity
+(get-ownership-history u1)
+```
+
+#### `get-pet-current-owner (pet-token-id uint)`
+Finds the current owner of a specific pet.
+```clarity
+(get-pet-current-owner u1)
+```
+
+#### `check-pet-token-exists (pet-token-id uint)`
+Checks if a pet token exists in the registry.
+```clarity
+(check-pet-token-exists u1)
+```
+
+#### `get-pet-by-microchip (microchip-identifier (string-ascii 20))`
+Finds a pet by microchip identifier.
+```clarity
+(get-pet-by-microchip "USA123456789")
+```
+
+### Public Functions
+
+#### `register-new-pet`
+Registers a new pet in the digital registry. Creates an NFT and stores comprehensive pet information.
+
+**Parameters:**
+- `new-pet-owner`: Principal address of the pet owner
+- `pet-name`: Name of the pet (1-50 characters)
+- `breed-type`: Breed of the pet (1-50 characters)
+- `current-age`: Age in years (max 50)
+- `coat-color`: Color description (max 30 characters)
+- `pet-description`: Brief description (max 200 characters)
+- `profile-image-uri`: URI for pet image (1-256 characters)
+- `birth-timestamp`: Birth date as block height
+- `microchip-identifier`: Unique microchip ID (5-20 characters)
+- `vaccination-status`: Boolean vaccination status
+- `sterilization-status`: Boolean sterilization status
+
+**Returns:** Token ID of the newly registered pet
+
+#### `transfer-pet-ownership`
+Transfers pet ownership between addresses.
+
+**Parameters:**
+- `pet-token-id`: ID of the pet token
+- `current-owner-address`: Current owner's principal
+- `new-owner-address`: New owner's principal
+- `transfer-reason-text`: Reason for transfer (max 100 characters)
+
+#### `update-pet-identity-information`
+Updates pet identity information (owner only). Immutable fields are preserved.
+
+**Parameters:**
+- `pet-token-id`: ID of the pet token
+- `pet-name`: Updated name
+- `breed-type`: Updated breed
+- `current-age`: Updated age
+- `coat-color`: Updated color
+- `pet-description`: Updated description
+- `profile-image-uri`: Updated image URI
+- `vaccination-status`: Updated vaccination status
+- `sterilization-status`: Updated sterilization status
+
+#### `update-veterinary-health-records`
+Updates veterinary health records (owner only).
+
+**Parameters:**
+- `pet-token-id`: ID of the pet token
+- `last-examination-date`: Date of last vet visit
+- `attending-veterinarian`: Vet's name/clinic
+- `medical-history-notes`: Medical notes
+- `emergency-contact-information`: Emergency contact
+- `health-status`: Current health status
+- `special-medical-needs`: Special needs description
+
+#### `remove-pet-from-registry`
+Removes a pet from the registry and burns the NFT (owner only). This action is irreversible.
+
+**Parameters:**
+- `pet-token-id`: ID of the pet token to remove
+
+##  Security Considerations
+### Access Control
+- Only pet owners can update pet information or transfer ownership
+- Only the contract administrator can initialize the contract and set registry metadata
+- All functions validate input parameters before execution
+
+### Data Validation
+- String length validation prevents overflow attacks
+- Principal validation ensures valid addresses
+- Timestamp validation prevents future-dated entries
+- Age validation ensures realistic pet ages (max 50 years)
+- URI format validation for metadata links
+
+### Immutable Data
+The following fields cannot be modified after registration:
+- Birth timestamp
+- Microchip identifier
+- Initial registration timestamp
+
+##  Events
+The contract emits events for all major actions:
+
+### `pet-registered`
+```clarity
+{
+  event-type: "pet-registered",
+  pet-token-id: uint,
+  pet-owner: principal,
+  pet-name: string,
+  breed-type: string,
+  microchip-identifier: string
+}
+```
+
+### `pet-ownership-transferred`
+```clarity
+{
+  event-type: "pet-ownership-transferred",
+  pet-token-id: uint,
+  previous-owner: principal,
+  new-owner: principal,
+  transfer-reason: string
+}
+```
+
+### `pet-identity-updated`
+```clarity
+{
+  event-type: "pet-identity-updated",
+  pet-token-id: uint,
+  pet-owner: principal
+}
+```
+
+### `veterinary-records-updated`
+```clarity
+{
+  event-type: "veterinary-records-updated",
+  pet-token-id: uint,
+  pet-owner: principal
+}
+```
+
+### `pet-removed-from-registry`
+```clarity
+{
+  event-type: "pet-removed-from-registry",
+  pet-token-id: uint,
+  pet-owner: principal
+}
+```
+
+##  Use Cases
+### For Pet Owners
+- Secure digital proof of pet ownership
+- Portable medical records across veterinarians
+- Quick pet identification via microchip lookup
+- Ownership transfer when rehoming pets
+
+### For Veterinarians
+- Access complete medical history with owner permission
+- Update health records directly on the blockchain
+- Verify pet identity and ownership
+
+### For Animal Shelters & Rescues
+- Track adoption history
+- Maintain comprehensive pet profiles
+- Verify microchip registration
+
+### For Pet Services
+- Verify pet ownership for services
+- Access emergency contact information
+- View vaccination and health status
